@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فرۆشگای ئامێری پیشەسازی | هەولێر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1015;
+      --surface: #151a22;
+      --card: #181e28;
+      --text: #f3f6fa;
+      --muted: #a6b0bf;
+      --accent: #f5b800;
+      --accent-dark: #c99400;
+      --accent-soft: rgba(245, 184, 0, 0.14);
+      --wa: #25d366;
+      --border: rgba(245, 184, 0, 0.24);
+
+      --photo-ratio: 4 / 3;
+      --photo-min-h: 250px;
+      --photo-fit: cover;
+      --card-pad: 14px;
+      --frame-pad: 6px;
+      --photo-radius: 12px;
+      --card-gap: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Vazirmatn", "Noto Sans Arabic", Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      padding-bottom: 108px;
+    }
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: var(--bg);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0.22;
+      filter: grayscale(35%) contrast(1.15);
+    }
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(245, 184, 0, 0.025) 0px,
+          rgba(245, 184, 0, 0.025) 8px,
+          transparent 8px,
+          transparent 24px
+        ),
+        linear-gradient(
+          180deg,
+          rgba(13, 16, 21, 0.84) 0%,
+          rgba(13, 16, 21, 0.78) 55%,
+          rgba(13, 16, 21, 0.95) 100%
+        );
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 16, 21, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--accent);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .monogram {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0d1015;
+      background: var(--accent);
+      font-size: 0.85rem;
+    }
+    .brand-name { font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lang-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #0d1015;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+    .hero {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 64px 20px 44px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.08rem; font-weight: 800; color: var(--accent); margin-bottom: 14px; }
+    .hero p { color: var(--muted); max-width: 760px; margin: 0 auto 24px; font-size: 1.02rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .btn-wa { background: var(--wa); color: #08160e; }
+    .btn-outline { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    section { max-width: 1180px; margin: 0 auto; padding: 38px 20px; }
+    h2 {
+      color: var(--accent);
+      font-size: 1.42rem;
+      margin-bottom: 20px;
+      border-inline-start: 4px solid var(--accent);
+      padding-inline-start: 12px;
+    }
+    .about-grid, .gallery, .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: var(--card-gap);
+      align-items: stretch;
+    }
+    .about-text {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .about-text p { color: var(--muted); }
+    .card, .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: var(--photo-ratio);
+      min-height: var(--photo-min-h);
+      border-radius: var(--photo-radius);
+      overflow: hidden;
+      background: #0d1015;
+      border: 1.5px solid rgba(245, 184, 0, 0.45);
+      padding: var(--frame-pad);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--photo-radius) - 4px);
+      object-fit: var(--photo-fit);
+      display: block;
+    }
+    .photo-frame img.is-hidden { display: none; }
+    .card-body { padding: 4px 6px 8px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+    .card-sub { color: var(--muted); font-size: 0.9rem; flex: 1; }
+    .card-link {
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      color: #0d1015;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 800;
+      background: var(--accent);
+    }
+    .box { padding: 24px; }
+    .box p { color: var(--muted); margin-bottom: 10px; }
+    .box strong { color: var(--text); }
+    .qr-box { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+    .qr-box img {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 4px;
+      border: 2px solid var(--accent);
+    }
+    footer {
+      border-top: 2px solid var(--accent);
+      padding: 22px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(13, 16, 21, 0.95);
+    }
+    .float-wa {
+      position: fixed;
+      bottom: 18px;
+      inset-inline-end: 18px;
+      background: var(--wa);
+      color: #08160e;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg" id="pageBg"></div>
+  <div class="page-overlay"></div>
+
+  <header>
+    <div class="brand-wrap">
+      <div class="monogram">PRO</div>
+      <div class="brand-name" id="brandName">کۆگای ئامێری پیشەسازی</div>
+    </div>
+    <div class="controls" role="group" aria-label="Language switcher">
+      <button class="lang-btn active" data-lang="ckb">کوردی</button>
+      <button class="lang-btn" data-lang="ar">العربية</button>
+      <button class="lang-btn" data-lang="fa">فارسی</button>
+      <button class="lang-btn" data-lang="tr">TR</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 id="heroTitle">دابینکردنی ئامێر و کەرەستەی پیشەسازی لە هەولێر</h1>
+    <p id="heroDesc">کۆمەڵەی تەواوی ئامێرە دەستی، کارەبایی و پیشەسازییەکان بۆ وۆرکشۆپ، کارگە و پڕۆژەکانی بیناسازی.</p>
+    <div class="actions">
+      <a class="btn btn-wa" id="heroWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+      <a class="btn btn-outline" id="heroMap" href="https://maps.google.com/?q=Erbil,Iraq" target="_blank" rel="noopener">شوێن لەسەر نەخشە</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 id="aboutTitle">دەربارەی کۆگا</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p id="aboutP1">دابینکردنی کەرەستەی باوەڕپێکراو بە کوالیتی بەرز بۆ بەکارهێنانی ڕۆژانە و پڕۆژە گەورەکان.</p>
+        <p id="aboutP2">پشتگیری خێرا، داواکاری ئۆنلاین و ڕاوێژکاری هەڵبژاردنی ئامێر لە ڕێگەی واتسئەپەوە.</p>
+      </div>
+      <div class="card">
+        <div class="photo-frame"><img id="imgAbout" alt="Industrial Workshop Showcase" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2 id="galleryTitle">کەتەلۆگی وێنە و ئامێرەکان</h2>
+    <div class="gallery">
+      <article class="card">
+        <div class="photo-frame"><img id="img1" alt="Storefront" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p1Title">نمای فرۆشگا و پێشانگا</div>
+          <div class="card-sub" id="p1Sub">ناوەندی دابینکردنی ئامێر و کەرەستە لە هەولێر</div>
+          <a class="card-link" id="p1Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img2" alt="Tools 2" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p2Title">ئامێرە دەستییەکان</div>
+          <div class="card-sub" id="p2Sub">کەرەستەی وۆرکشۆپ و چاککردنەوە</div>
+          <a class="card-link" id="p2Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img3" alt="Tools 3" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p3Title">ئامێری کارەبایی و بڕین</div>
+          <div class="card-sub" id="p3Sub">دریل، هێرشۆر و ئامێری پیشەسازی</div>
+          <a class="card-link" id="p3Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img4" alt="Tools 4" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p4Title">سێت و کۆمەڵەی پیشەسازی</div>
+          <div class="card-sub" id="p4Sub">پێداویستی تەواوی تەکنیککاران</div>
+          <a class="card-link" id="p4Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img5" alt="Tools 5" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p5Title">ئامێری بیناسازی و پڕۆژە</div>
+          <div class="card-sub" id="p5Sub">بۆ کارگە و پڕۆژە مەیدانییەکان</div>
+          <a class="card-link" id="p5Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img6" alt="Tools 6" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p6Title">کەرەستەی ورد و پێوانە</div>
+          <div class="card-sub" id="p6Sub">پێوانەکردن و ڕێکخستنی پیشەیی</div>
+          <a class="card-link" id="p6Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img7" alt="Online Ordering Laptop" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p7Title">فرۆشتنی ئۆنلاین و داواکاری خێرا</div>
+          <div class="card-sub" id="p7Sub">تۆمارکردنی داواکاری و گەیاندن لە ڕێگەی واتسئەپ</div>
+          <a class="card-link" id="p7Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">داواکاری لە واتسئەپ</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 id="contactTitle">پەیوەندی و ناونیشان</h2>
+    <div class="contact-grid">
+      <div class="box">
+        <p id="contactDesc">بۆ زانیاری نرخ و بەردەستبوونی ئامێرەکان نامە بنێرن.</p>
+        <p>WhatsApp: <strong>@Aminsystem1</strong></p>
+        <p>Tel: <strong>07504340441</strong></p>
+        <div class="actions" style="justify-content:flex-start;margin-top:12px;">
+          <a class="btn btn-wa" id="contactWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">نامەی ڕاستەوخۆی واتسئەپ</a>
+        </div>
+      </div>
+      <div class="box">
+        <p id="locTitle"><strong>ناونیشان: هەولێر، عێراق</strong></p>
+        <p id="locSub">بۆ کردنەوەی نەخشە یان سکانکردنی QR کۆد کلیک بکەن.</p>
+        <div class="qr-box">
+          <img id="qrImg" alt="QR Location" />
+          <div>
+            <a class="btn btn-outline" id="mapBtn" href="https://maps.google.com/?q=Erbil,Iraq" target="_blank" rel="noopener">کردنەوەی نەخشە</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="footerText">کۆگای ئامێری پیشەسازی</span>
+  </footer>
+
+  <a class="float-wa" id="floatWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">WhatsApp</a>
+
+  <script>
+    const PHOTOS = {
+      bg: "https://i.ibb.co/LdJT5wYs/Capture1.png",
+      about: "https://i.ibb.co/Hftk3wBx/Capture2.png",
+      p1: "https://i.ibb.co/LdJT5wYs/Capture1.png",
+      p2: "https://i.ibb.co/Hftk3wBx/Capture2.png",
+      p3: "https://i.ibb.co/JRzJjdNC/Capture3.png",
+      p4: "https://i.ibb.co/7JFG64p2/Capture4.png",
+      p5: "https://i.ibb.co/7J56hnr6/Capture5.png",
+      p6: "https://i.ibb.co/GfHtG2nq/Capture6.png",
+      p7: "https://i.ibb.co/zHHMvSf1/Capture8.png"
+    };
+
+    const MAP_URL = "https://maps.google.com/?q=Erbil,Iraq";
+    const WA_BASE = "https://wa.me/9647504340441?text=";
+
+    const I18N = {
+      ckb: {
+        dir: "rtl", lang: "ckb",
+        brand: "کۆگای ئامێری پیشەسازی",
+        heroTitle: "دابینکردنی ئامێر و کەرەستەی پیشەسازی لە هەولێر",
+        heroDesc: "کۆمەڵەی تەواوی ئامێرە دەستی، کارەبایی و پیشەسازییەکان بۆ وۆرکشۆپ، کارگە و پڕۆژەکانی بیناسازی.",
+        heroWa: "داواکاری لە واتسئەپ", heroMap: "شوێن لەسەر نەخشە",
+        aboutTitle: "دەربارەی کۆگا",
+        aboutP1: "دابینکردنی کەرەستەی باوەڕپێکراو بە کوالیتی بەرز بۆ بەکارهێنانی ڕۆژانە و پڕۆژە گەورەکان.",
+        aboutP2: "پشتگیری خێرا، داواکاری ئۆنلاین و ڕاوێژکاری هەڵبژاردنی ئامێر لە ڕێگەی واتسئەپەوە.",
+        galleryTitle: "کەتەلۆگی وێنە و ئامێرەکان",
+        waItem: "داواکاری لە واتسئەپ",
+        cards: [
+          ["نمای فرۆشگا و پێشانگا", "ناوەندی دابینکردنی ئامێر و کەرەستە لە هەولێر"],
+          ["ئامێرە دەستییەکان", "کەرەستەی وۆرکشۆپ و چاککردنەوە"],
+          ["ئامێری کارەبایی و بڕین", "دریل، هێرشۆر و ئامێری پیشەسازی"],
+          ["سێت و کۆمەڵەی پیشەسازی", "پێداویستی تەواوی تەکنیککاران"],
+          ["ئامێری بیناسازی و پڕۆژە", "بۆ کارگە و پڕۆژە مەیدانییەکان"],
+          ["کەرەستەی ورد و پێوانە", "پێوانەکردن و ڕێکخستنی پیشەیی"],
+          ["فرۆشتنی ئۆنلاین و داواکاری خێرا", "تۆمارکردنی داواکاری و گەیاندن لە ڕێگەی واتسئەپ"]
+        ],
+        contactTitle: "پەیوەندی و ناونیشان", contactDesc: "بۆ زانیاری نرخ و بەردەستبوونی ئامێرەکان نامە بنێرن.",
+        contactWa: "نامەی ڕاستەوخۆی واتسئەپ", locTitle: "ناونیشان: هەولێر، عێراق",
+        locSub: "بۆ کردنەوەی نەخشە یان سکانکردنی QR کۆد کلیک بکەن.", mapBtn: "کردنەوەی نەخشە",
+        footerText: "کۆگای ئامێری پیشەسازی",
+        waMsg: "سڵاو، دەمەوێت زانیاری و نرخی ئامێرە پیشەسازییەکان بزانم."
+      },
+      ar: {
+        dir: "rtl", lang: "ar",
+        brand: "متجر المعدات الصناعية",
+        heroTitle: "توريد العدد والأدوات الصناعية في أربيل",
+        heroDesc: "مجموعة متكاملة من المعدات اليدوية والكهربائية والصناعية للورش والمصانع والمشاريع.",
+        heroWa: "طلب عبر واتساب", heroMap: "الموقع على الخريطة",
+        aboutTitle: "عن المتجر",
+        aboutP1: "توفير معدات موثوقة بجودة عالية للاستخدام اليومي والمشاريع الإنشائية.",
+        aboutP2: "دعم سريع، طلب إلكتروني واستشارة لاختيار الأداة المناسبة عبر واتساب.",
+        galleryTitle: "معرض المعدات والصور",
+        waItem: "طلب عبر واتساب",
+        cards: [
+          ["واجهة المتجر والمعرض", "مركز توريد العدد والمعدات في أربيل"],
+          ["العدد اليدوية", "أدوات الورش والصيانة اليومية"],
+          ["المعدات الكهربائية والقطع", "دريل، مناشير ومعدات صناعية"],
+          ["أطقم ومجموعات صناعية", "تجهيزات متكاملة للفنيين"],
+          ["معدات البناء والمشاريع", "للمصانع والمواقع الميدانية"],
+          ["أدوات القياس والدقة", "ضبط ومعايرة احترافية"],
+          ["البيع الإلكتروني والطلب السريع", "تأكيد الطلب والتوصيل عبر واتساب"]
+        ],
+        contactTitle: "التواصل والموقع", contactDesc: "تواصل معنا لمعرفة الأسعار وتوفر المنتجات.",
+        contactWa: "رسالة واتساب مباشرة", locTitle: "الموقع: أربيل، العراق",
+        locSub: "افتح الخريطة أو امسح رمز QR للوصول.", mapBtn: "فتح الموقع",
+        footerText: "متجر المعدات الصناعية",
+        waMsg: "مرحباً، أود الاستفسار عن أسعار وتوفر المعدات الصناعية."
+      },
+      fa: {
+        dir: "rtl", lang: "fa",
+        brand: "فروشگاه ابزار و تجهیزات صنعتی",
+        heroTitle: "تأمین ابزار و تجهیزات صنعتی در اربیل",
+        heroDesc: "مجموعه کامل ابزار دستی، برقی و صنعتی برای کارگاه‌ها، کارخانه‌ها و پروژه‌های عمرانی.",
+        heroWa: "استعلام در واتس‌اپ", heroMap: "موقعیت روی نقشه",
+        aboutTitle: "درباره فروشگاه",
+        aboutP1: "تأمین تجهیزات مطمئن با کیفیت بالا برای مصارف روزمره و پروژه‌های بزرگ.",
+        aboutP2: "پاسخ‌گویی سریع، سفارش آنلاین و مشاوره انتخاب ابزار از طریق واتس‌اپ.",
+        galleryTitle: "کاتالوگ تصاویر و تجهیزات",
+        waItem: "استعلام در واتس‌اپ",
+        cards: [
+          ["نمای فروشگاه و نمایشگاه", "مرکز تأمین ابزار و تجهیزات در اربیل"],
+          ["ابزار دستی تخصصی", "تجهیزات کارگاهی و تعمیراتی"],
+          ["ابزار برقی و برش", "دریل، اره و ماشین‌آلات صنعتی"],
+          ["ست و پکیج صنعتی", "مجموعه کامل برای تکنسین‌ها"],
+          ["تجهیزات عمرانی و پروژه", "مناسب کارگاه‌ها و پروژه‌های میدانی"],
+          ["ابزار دقیق و اندازه‌گیری", "اندازه‌گیری و تنظیم حرفه‌ای"],
+          ["فروش آنلاین و ثبت سفارش سریع", "پیگیری سفارش و هماهنگی در واتس‌اپ"]
+        ],
+        contactTitle: "تماس و لوکیشن", contactDesc: "برای استعلام قیمت و موجودی پیام دهید.",
+        contactWa: "پیام مستقیم واتس‌اپ", locTitle: "لوکیشن: اربیل، عراق",
+        locSub: "برای باز کردن مسیر در گوگل‌مپ یا اسکن QR کد اقدام کنید.", mapBtn: "باز کردن لوکیشن",
+        footerText: "فروشگاه ابزار و تجهیزات صنعتی",
+        waMsg: "سلام، درخواست قیمت و موجودی ابزار صنعتی دارم."
+      },
+      tr: {
+        dir: "ltr", lang: "tr",
+        brand: "Endüstriyel Ekipman Mağazası",
+        heroTitle: "Erbil'de Endüstriyel El Aletleri ve Ekipman",
+        heroDesc: "Atölyeler, fabrikalar ve şantiyeler için el, elektrikli ve endüstriyel ekipmanlar.",
+        heroWa: "WhatsApp Sipariş", heroMap: "Konumu Gör",
+        aboutTitle: "Mağaza Hakkında",
+        aboutP1: "Günlük kullanım ve büyük projeler için güvenilir, dayanıklı ekipman tedariki.",
+        aboutP2: "WhatsApp üzerinden hızlı destek, çevrimiçi sipariş ve ürün danışmanlığı.",
+        galleryTitle: "Ekipman Kataloğu",
+        waItem: "WhatsApp Sipariş",
+        cards: [
+          ["Mağaza Cephesi ve Showroom", "Erbil'de ekipman tedarik noktası"],
+          ["El Aletleri", "Atölye ve bakım ekipmanları"],
+          ["Elektrikli ve Kesici Aletler", "Matkap, testere ve sanayi aletleri"],
+          ["Endüstriyel Setler", "Teknisyenler için eksiksiz takımlar"],
+          ["Şantiye ve Proje Ekipmanları", "Saha ve tesis uygulamaları"],
+          ["Ölçüm ve Hassas Aletler", "Profesyonel kontrol ve hizalama"],
+          ["Online Satış ve Hızlı Sipariş", "WhatsApp üzerinden sipariş ve teslimat"]
+        ],
+        contactTitle: "İletişim ve Konum", contactDesc: "Fiyat ve stok bilgisi için doğrudan yazın.",
+        contactWa: "Doğrudan WhatsApp", locTitle: "Konum: Erbil, Irak",
+        locSub: "Haritada açın veya QR kodu tarayın.", mapBtn: "Haritayı Aç",
+        footerText: "Endüstriyel Ekipman Mağazası",
+        waMsg: "Merhaba, endüstriyel ekipman fiyatları ve stok hakkında bilgi almak istiyorum."
+      },
+      en: {
+        dir: "ltr", lang: "en",
+        brand: "Industrial Tool Supply",
+        heroTitle: "Industrial Tools & Equipment in Erbil",
+        heroDesc: "Complete range of hand, power, and industrial tools for workshops, plants, and sites.",
+        heroWa: "Order on WhatsApp", heroMap: "View Location",
+        aboutTitle: "About Store",
+        aboutP1: "Reliable, heavy-duty equipment supply for daily operations and job sites.",
+        aboutP2: "Fast inquiry response, online ordering, and tool guidance via WhatsApp.",
+        galleryTitle: "Equipment Showcase",
+        waItem: "Order on WhatsApp",
+        cards: [
+          ["Storefront & Showroom", "Industrial supply hub in Erbil"],
+          ["Hand Tools", "Workshop and maintenance essentials"],
+          ["Power & Cutting Tools", "Drills, saws, and heavy duty gear"],
+          ["Industrial Tool Sets", "Complete kits for technicians"],
+          ["Site & Project Equipment", "Built for plants and field work"],
+          ["Measuring & Precision Tools", "Accurate calibration and layout"],
+          ["Online Sales & Quick Order", "Direct ordering and dispatch via WhatsApp"]
+        ],
+        contactTitle: "Contact & Location", contactDesc: "Message directly for pricing and stock availability.",
+        contactWa: "Direct WhatsApp", locTitle: "Location: Erbil, Iraq",
+        locSub: "Open in Google Maps or scan the QR code.", mapBtn: "Open Map",
+        footerText: "Industrial Tool Supply",
+        waMsg: "Hello, I would like pricing and availability for industrial tools."
+      }
+    };
+
+    function bindPhoto(id, src) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.onerror = () => el.classList.add("is-hidden");
+      if (!src) { el.classList.add("is-hidden"); return; }
+      el.classList.remove("is-hidden");
+      el.src = src;
+    }
+
+    if (PHOTOS.bg) {
+      document.getElementById("pageBg").style.backgroundImage = `url("${PHOTOS.bg}")`;
+    }
+    bindPhoto("imgAbout", PHOTOS.about);
+    for (let i = 1; i <= 7; i++) {
+      bindPhoto(`img${i}`, PHOTOS[`p${i}`]);
+    }
+
+    document.getElementById("qrImg").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(MAP_URL);
+
+    function setLang(code) {
+      const t = I18N[code] || I18N.ckb;
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === code));
+
+      const waHref = WA_BASE + encodeURIComponent(t.waMsg);
+      const waIds = ["heroWa", "contactWa", "floatWa"];
+      for (let i = 1; i <= 7; i++) waIds.push(`p${i}Btn`);
+      waIds.forEach((id) => { document.getElementById(id).href = waHref; });
+      ["heroMap", "mapBtn"].forEach((id) => { document.getElementById(id).href = MAP_URL; });
+
+      const mapText = {
+        brandName: t.brand, heroTitle: t.heroTitle, heroDesc: t.heroDesc,
+        heroWa: t.heroWa, heroMap: t.heroMap, aboutTitle: t.aboutTitle,
+        aboutP1: t.aboutP1, aboutP2: t.aboutP2, galleryTitle: t.galleryTitle,
+        contactTitle: t.contactTitle, contactDesc: t.contactDesc,
+        contactWa: t.contactWa, locSub: t.locSub, mapBtn: t.mapBtn,
+        footerText: t.footerText
+      };
+      Object.entries(mapText).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+      t.cards.forEach(([title, sub], idx) => {
+        const i = idx + 1;
+        document.getElementById(`p${i}Title`).textContent = title;
+        document.getElementById(`p${i}Sub`).textContent = sub;
+        document.getElementById(`p${i}Btn`).textContent = t.waItem;
+      });
+      document.getElementById("locTitle").innerHTML = `<strong>${t.locTitle}</strong>`;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+    setLang("ckb");
+  </script>
+</body>
+</html>
